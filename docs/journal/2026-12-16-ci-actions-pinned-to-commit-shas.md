@@ -24,3 +24,7 @@ overflow parsing untrusted input) and RUSTSEC-2026-0659 (non-UTF-8 error message
 serde_json 1.0.150. These advisories are newer than `main`'s last CI run (2026-08-13), so they aren't caused by the
 pins. OSV gives 1.0.157 as the fix for all three; it was published 2026-12-07, so it's past the one-day wait.
 `cargo update -p serde_json` changed only that entry in `Cargo.lock`, and all 96 tests pass.
+
+The bump then failed cargo-vet (`serde_json:1.0.157 missing ["safe-to-deploy"]`), because exemptions name exact
+versions. Resolved as on 2026-08-12 for anyhow: the exemption moves to 1.0.157, a one-line change, committed with
+the lockfile so `--locked` keeps them together.

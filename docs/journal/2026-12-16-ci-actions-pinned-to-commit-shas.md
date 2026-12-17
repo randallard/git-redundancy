@@ -1,0 +1,18 @@
+# 2026-12-16: CI actions pinned to commit SHAs
+
+cycle-in's ADR-0013 pins third-party actions to full commit SHAs and notes that git-redundancy "should adopt the same
+change; until it does, the fleet is inconsistent". cycle-in's stance reviews on 2026-10-31 and 2026-12-16 both found
+all 16 `uses:` lines here still on mutable refs. Tags can be moved: the tj-actions/changed-files compromise
+(CVE-2025-30066) moved existing version tags to point at a malicious commit. Ryan: *"Do the pin"*.
+
+**What changed:** `.github/workflows/ci.yml` only. Each action is pinned to the commit its tag resolved to on
+2026-12-16, with the version in a trailing comment, so **the code that runs is unchanged**:
+checkout v4.4.0, rust-cache v2.9.3, cargo-deny-action v2.1.5, cache v4.3.0, install-action v2.91.3,
+upload-artifact v4.6.2. Two exceptions:
+- `dtolnay/rust-toolchain@stable` is a branch that moves by design; it's pinned to today's head and marked as a branch.
+- `model-checking/kani-github-action@v1` turned out to be a **branch** that has moved past the last release. It's
+  pinned to tag **v1.1** (`f838096`), the release the template pins, not to the branch's unreleased head.
+
+**Checked:** no `uses:` line is left without a 40-character SHA; the workflow parses. CI on the PR is the real check.
+**Not done:** no Renovate config here to keep the pins current (the template's ADR-1021 would add one). That's a
+separate change, for after a compliance review of this repo.
